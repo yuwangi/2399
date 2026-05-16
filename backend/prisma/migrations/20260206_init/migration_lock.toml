@@ -1,0 +1,4 @@
+# Prisma Migrate lockfile
+# This file helps ensure that prisma migrate deploy runs with the expected provider.
+provider = "postgresql"
+
