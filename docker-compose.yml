@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ai_chat_db_2399
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_chat
+    volumes:
+      - db_data_2399:/var/lib/postgresql/data
+    ports:
+      - "5439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app_net
+
+  backend:
+    build: ./backend
+    container_name: ai_chat_backend_2399
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/ai_chat?schema=public
+      CORS_ORIGIN: "*"
+      AI_API_BASE: https://api.ywzxkj.com
+      # 生产使用请改为实际秘钥或在 docker-compose.override.yml 中覆盖
+      AI_API_KEY: "sk-IdMtusB1laSIKy6RGqtzh8QRmW7EMlbXFif19rqpTTBjzWPF"
+      AI_MODEL: gpt-3.5-turbo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8239:8000"
+    networks:
+      - app_net
+
+  frontend:
+    build: ./frontend
+    container_name: ai_chat_frontend_2399
+    depends_on:
+      - backend
+    ports:
+      - "3239:80"
+    networks:
+      - app_net
+
+volumes:
+  db_data_2399:
+
+networks:
+  app_net:
+    driver: bridge
